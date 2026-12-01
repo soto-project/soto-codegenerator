@@ -92,9 +92,9 @@ extension Templates {
                     region: nil,
                     partition: partition,
         {{/regionalized}}
-        {{#amzTarget}}
-                    amzTarget: "{{.}}",
-        {{/amzTarget}}
+        {{#serviceShapeName}}
+                    serviceShapeName: "{{.}}",
+        {{/serviceShapeName}}
                     serviceName: "{{name}}",
                     sdkId: "{{sdkId}}",
                     serviceIdentifier: "{{endpointPrefix}}",
@@ -169,9 +169,9 @@ extension Templates {
                     region: nil,
                     partition: partition,
         {{/regionalized}}
-        {{#amzTarget}}
-                    amzTarget: "{{.}}",
-        {{/amzTarget}}
+        {{#serviceShapeName}}
+                    serviceShapeName: "{{.}}",
+        {{/serviceShapeName}}
                     serviceName: "{{name}}",
                     sdkId: "{{sdkId}}",
                     serviceIdentifier: "{{endpointPrefix}}",

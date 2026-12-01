@@ -154,11 +154,11 @@ struct RpcV2CborTests {
         #expect(service.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait)
     }
 
-    @Test("service config holds the service shape name, without the namespace, in amzTarget")
+    @Test("service config holds the service shape name, without the namespace, in serviceShapeName")
     func serviceConfig() throws {
         let output = try Self.render(try Self.service(protocolTraits: ["smithy.protocols#rpcv2Cbor"]))
         #expect(output.api.contains("serviceProtocol: .rpcv2Cbor,"))
-        #expect(output.api.contains("amzTarget: \"CborTest\""))
+        #expect(output.api.contains("serviceShapeName: \"CborTest\""))
     }
 
     @Test("operations are POST to the root path whatever the http trait says")
@@ -233,7 +233,7 @@ struct RpcV2CborTests {
         #expect(service.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait)
         let output = try Self.render(service)
         #expect(output.api.contains("serviceProtocol: .json(version: \"1.1\")"))
-        #expect(output.api.contains("amzTarget: \"CborTest\""))
+        #expect(output.api.contains("serviceShapeName: \"CborTest\""))
         #expect(!output.api.contains("rpcv2Cbor"))
         // HTTP bindings still apply to the JSON protocol
         #expect(output.shapes.contains("request.encodeHeader"))

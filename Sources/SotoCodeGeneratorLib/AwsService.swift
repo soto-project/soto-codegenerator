@@ -123,7 +123,7 @@ struct AwsService {
         if self.serviceProtocolTrait is AwsProtocolsAwsJson1_0Trait || self.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait
             || self.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait
         {
-            context["amzTarget"] = serviceId.shapeName
+            context["serviceShapeName"] = serviceId.shapeName
         }
         if !self.model.select(with: TraitSelector<ErrorTrait>()).isEmpty {
             context["errorTypes"] = self.serviceName + "ErrorType"
