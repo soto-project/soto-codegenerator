@@ -735,7 +735,7 @@ struct AwsService {
         partitionEndpoints: [String: (endpoint: String, region: String)],
         variantEndpoints: [String: VariantContext]
     ) -> String {
-        var string = ".classic("
+        var string = "ClassicEndpointProvider("
         if serviceEndpoints.count > 0 {
             string += "\n\(tab)    serviceEndpoints: ["
             for endpoint in serviceEndpoints {
