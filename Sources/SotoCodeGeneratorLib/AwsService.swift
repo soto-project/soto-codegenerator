@@ -127,21 +127,6 @@ struct AwsService {
         context["endpointProvider"] = self.generateEndpointProvider(service: service)
         context["endpointDiscovery"] = service.trait(type: AwsClientEndpointDiscoveryTrait.self)?.operation.shapeName.toSwiftVariableCase()
 
-        let isRegionalized: Bool? = self.endpoints.partitions.reduce(nil) {
-            guard let regionalized = $1.services[self.serviceEndpointPrefix]?.isRegionalized else { return $0 }
-            return ($0 ?? false) || regionalized
-        }
-        context["regionalized"] = isRegionalized ?? true
-        if isRegionalized != true {
-            context["partitionEndpoints"] = self.getPartitionEndpoints()
-                .map { (partition: $0.key, endpoint: $0.value.endpoint, region: $0.value.region) }
-                .sorted { $0.partition < $1.partition }
-                .map { ".\($0.partition.toSwiftRegionEnumCase()): (endpoint: \"\($0.endpoint)\", region: .\($0.region.toSwiftRegionEnumCase()))" }
-        }
-        context["variantEndpoints"] = self.getVariantEndpoints()
-            .map { (variant: $0.key, endpoints: $0.value) }
-            .sorted { $0.variant < $1.variant }
-
         context["operations"] = operationContexts.values.sorted { $0.funcName < $1.funcName }
         let paginators = try self.generatePaginatorContext(operationContexts)
         let waiters = try self.generateWaiterContexts(operationContexts)
