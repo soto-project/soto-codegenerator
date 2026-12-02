@@ -96,7 +96,8 @@ extension Templates {
                         client: client,
                         region: region, 
                         endpointProviders: .init(
-                            .environment(sdkID: "{{sdkId}}")
+                            .environment(sdkID: "{{sdkId}}"),
+                            {{endpointProvider}}
                         ),
         {{#middlewareClass}}
                         middleware: {{.}},
@@ -148,7 +149,8 @@ extension Templates {
                         client: client,
                         region: region, 
                         endpointProviders: .init(
-                            .environment(sdkID: "{{sdkId}}")
+                            .environment(sdkID: "{{sdkId}}"),
+                            {{endpointProvider}}
                         ),
                         middleware: AWSMiddlewareStack {
                             middleware
