@@ -655,8 +655,57 @@ struct AwsService {
 
     func generateEndpointProvider(service: SotoSmithy.ServiceShape) -> String {
         let tab = "                    "
+        let string: String =
+            if let regionalEndpointTrait = service.trait(type: AwsStandardRegionalEndpointsTrait.self) {
+                generateStandardRegionalEndpointProvider(tab: tab, trait: regionalEndpointTrait)
+            } else {
+                generateClassicEndpointProvider(tab: tab)
+            }
+        if service.hasTrait(type: AwsEndpointDualStackOnlyTrait.self) {
+            return "DualStackOnlyEndpointProvider(\(string))"
+        }
+        return string
+    }
 
-        return generateClassicEndpointProvider(tab: tab)
+    func generateStandardRegionalEndpointProvider(tab: String, trait: AwsStandardRegionalEndpointsTrait) -> String {
+        let hasPartitionSpecialCases =
+            if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 { true } else { false }
+        let hasRegionSpecialCases =
+            if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 { true } else { false }
+        if !hasPartitionSpecialCases, !hasRegionSpecialCases {
+            return ".standard()"
+        }
+        var string = ".standard("
+        if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 {
+            string += "\n\(tab)    partitionSpecialCases: ["
+            for specialCases in partitionSpecialCases {
+                string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
+                for specialCase in specialCases.value {
+                    let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
+                    let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
+                    string += "\n\(tab)            .init(endpoint: .init(\"\(specialCase.endpoint)\")\(dualStack)\(fips)),"
+                }
+                string += "\n\(tab)        ],"
+            }
+            string += "\n\(tab)    ]\(hasRegionSpecialCases ? "," : "")"
+        }
+        if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 {
+            string += "\n\(tab)    regionSpecialCases: ["
+            for specialCases in regionSpecialCases {
+                string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
+                for specialCase in specialCases.value {
+                    let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
+                    let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
+                    let signingRegion = specialCase.signingRegion != nil ? ", signingRegion: \(specialCase.signingRegion!)" : ""
+                    string += "\n\(tab)            .init(endpoint: .init(\"\(specialCase.endpoint)\")\(dualStack)\(fips)\(signingRegion)),"
+                }
+                string += "\n\(tab)        ],"
+            }
+            string += "\n\(tab)    ]"
+        }
+
+        string += "\n\(tab))"
+        return string
     }
 
     func generateClassicEndpointProvider(tab: String) -> String {
