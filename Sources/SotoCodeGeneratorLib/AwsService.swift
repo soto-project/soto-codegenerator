@@ -633,7 +633,7 @@ struct AwsService {
     func removeRequiredTraitFromOutputCollections(_ model: Model) {
         guard
             self.serviceProtocolTrait is AwsProtocolsAwsJson1_0Trait || self.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait
-                || self.serviceProtocolTrait is AwsProtocolsRestJson1Trait || self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait
+                || self.serviceProtocolTrait is AwsProtocolsRestJson1Trait
         else { return }
 
         for shape in model.shapes {
