@@ -658,9 +658,9 @@ struct AwsService {
         let hasRegionSpecialCases =
             if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 { true } else { false }
         if !hasPartitionSpecialCases, !hasRegionSpecialCases {
-            return ".standard()"
+            return "StandardEndpointProvider()"
         }
-        var string = ".standard("
+        var string = "StandardEndpointProvider("
         if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 {
             string += "\n\(tab)    partitionSpecialCases: ["
             for specialCases in partitionSpecialCases {
@@ -710,7 +710,7 @@ struct AwsService {
                 variantEndpoints: variantEndpoints
             )
         } else {
-            return ".standard()"
+            return "StandardEndpointProvider()"
         }
     }
 
