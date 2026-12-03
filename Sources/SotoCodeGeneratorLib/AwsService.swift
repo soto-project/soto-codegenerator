@@ -59,7 +59,7 @@ struct AwsService {
             self.operations = operations
         }
 
-        if self.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait {
+        if self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait {
             self.removeHTTPBindingTraits(model)
         }
         self.reduceErrorShapes(model)
@@ -121,7 +121,7 @@ struct AwsService {
         context["apiVersion"] = service.version
         // awsJson sends the service shape name in X-Amz-Target, RPC v2 puts it in the request path
         if self.serviceProtocolTrait is AwsProtocolsAwsJson1_0Trait || self.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait
-            || self.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait
+            || self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait
         {
             context["serviceShapeName"] = serviceId.shapeName
         }
@@ -209,7 +209,7 @@ struct AwsService {
     ) throws -> OperationContext {
         let httpTrait = operation.trait(type: HttpTrait.self)
         // RPC v2 always sends a POST. The path is built by SotoCore from the service and operation names
-        let usesHTTPBindings = !(self.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait)
+        let usesHTTPBindings = !(self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait)
         let deprecatedTrait = operation.trait(type: DeprecatedTrait.self)
         let endpointTrait = operation.trait(type: EndpointTrait.self)
         let requireEndpointDiscovery = operation.trait(type: AwsClientDiscoveredEndpointTrait.self)?.required
@@ -324,7 +324,7 @@ struct AwsService {
             return json1_0
         }
         // rpcv2Cbor is only used when the service supports no other protocol
-        guard let trait = serviceTraits.first(where: { !($0 is SmithyProtocolsRpcv2CborTrait) }) ?? serviceTraits.first else {
+        guard let trait = serviceTraits.first(where: { !($0 is SmithyProtocolsRPCv2CBORTrait) }) ?? serviceTraits.first else {
             throw NoProtocolError()
         }
         return trait
@@ -633,7 +633,7 @@ struct AwsService {
     func removeRequiredTraitFromOutputCollections(_ model: Model) {
         guard
             self.serviceProtocolTrait is AwsProtocolsAwsJson1_0Trait || self.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait
-                || self.serviceProtocolTrait is AwsProtocolsRestJson1Trait || self.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait
+                || self.serviceProtocolTrait is AwsProtocolsRestJson1Trait || self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait
         else { return }
 
         for shape in model.shapes {

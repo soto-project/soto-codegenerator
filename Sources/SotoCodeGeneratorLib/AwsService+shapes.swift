@@ -447,7 +447,7 @@ extension AwsService {
             let aliasTrait = member.trait(named: serviceProtocolTrait.nameTrait.staticName) as? ProtocolAliasTrait
             memberCodableContext.inHostPrefix = aliasTrait?.alias ?? name
             // RPC v2 also serializes host label members in the body
-            if !(serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait) {
+            if !(serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait) {
                 memberCodableContext.isCodable = false
             }
         }
@@ -551,7 +551,7 @@ extension AwsService {
         case let timestamp as TimestampShape:
             // RPC v2 CBOR always encodes timestamps as epoch seconds with CBOR tag 1, which is the
             // default Date encoding of the CBOR coders
-            if serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait { return nil }
+            if serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait { return nil }
             if let formatTrait = timestamp.trait(type: TimestampFormatTrait.self) {
                 switch formatTrait.value {
                 case .datetime:

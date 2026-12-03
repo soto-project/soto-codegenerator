@@ -80,7 +80,7 @@ extension AwsProtocolsRestXmlTrait: AwsServiceProtocol {
     var requiresCollectionCoders: Bool { true }
 }
 
-extension SmithyProtocolsRpcv2CborTrait: AwsServiceProtocol {
+extension SmithyProtocolsRPCv2CBORTrait: AwsServiceProtocol {
     var output: String { ".rpcv2Cbor" }
     /// RPC v2 ignores `jsonName` and `xmlName`, member names are used as they are
     var nameTrait: ProtocolAliasTrait.Type { JsonNameTrait.self }

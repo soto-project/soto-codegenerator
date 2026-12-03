@@ -30,7 +30,7 @@ struct RpcV2CborTests {
         Smithy.registerTraitTypes(
             SotoInputShapeTrait.self,
             SotoOutputShapeTrait.self,
-            SmithyProtocolsRpcv2CborTrait.self
+            SmithyProtocolsRPCv2CBORTrait.self
         )
     }()
 
@@ -151,7 +151,7 @@ struct RpcV2CborTests {
     @Test("rpcv2Cbor as the only protocol is selected")
     func onlyProtocol() throws {
         let service = try Self.service(protocolTraits: ["smithy.protocols#rpcv2Cbor"])
-        #expect(service.serviceProtocolTrait is SmithyProtocolsRpcv2CborTrait)
+        #expect(service.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait)
     }
 
     @Test("service config holds the service shape name, without the namespace, in serviceShapeName")

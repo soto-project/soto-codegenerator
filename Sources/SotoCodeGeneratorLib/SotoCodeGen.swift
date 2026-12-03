@@ -68,7 +68,7 @@ public struct SotoCodeGen {
         Smithy.registerTraitTypes(
             SotoInputShapeTrait.self,
             SotoOutputShapeTrait.self,
-            SmithyProtocolsRpcv2CborTrait.self
+            SmithyProtocolsRPCv2CBORTrait.self
         )
 
         try await withThrowingTaskGroup(of: Void.self) { group in
