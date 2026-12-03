@@ -57,10 +57,7 @@ extension Templates {
             /// Initialize the {{name}} client
             /// - parameters:
             ///     - client: AWSClient used to process requests
-        {{#regionalized}}
             ///     - region: Region of server you want to communicate with. This will override the partition parameter.
-        {{/regionalized}}
-            ///     - partition: AWS partition where service resides, standard (.aws), china (.awscn), government (.awsusgov).
             ///     - endpoint: Custom endpoint URL to use instead of environment overrides or standard AWS servers
         {{^middlewareClass}}
             ///     - middleware: Middleware chain used to edit requests before they are sent and responses before they are decoded 
@@ -70,10 +67,7 @@ extension Templates {
             ///     - options: Service options
             {{scope}} init(
                 client: AWSClient,
-        {{#regionalized}}
                 region: SotoCore.Region? = nil,
-        {{/regionalized}}
-                partition: AWSPartition = .aws,
                 endpoint: String? = nil,
         {{^middlewareClass}}
                 middleware: AWSMiddlewareProtocol? = nil,
@@ -82,66 +76,47 @@ extension Templates {
                 byteBufferAllocator: ByteBufferAllocator = ByteBufferAllocator(),
                 options: AWSServiceConfig.Options = []
             ) {
-                self.client = client
-                self.config = AWSServiceConfig(
-        {{#regionalized}}
-                    region: region,
-                    partition: region?.partition ?? partition,
-        {{/regionalized}}
-        {{^regionalized}}
-                    region: nil,
-                    partition: partition,
-        {{/regionalized}}
-        {{#amzTarget}}
-                    amzTarget: "{{.}}",
-        {{/amzTarget}}
-                    serviceName: "{{name}}",
-                    sdkId: "{{sdkId}}",
-                    serviceIdentifier: "{{endpointPrefix}}",
-        {{#signingName}}
-                    signingName: "{{.}}",
-        {{/signingName}}
-                    serviceProtocol: {{protocol}},
-                    apiVersion: "{{apiVersion}}",
-                    endpoint: endpoint,
-        {{#first(serviceEndpoints)}}
-                    serviceEndpoints: Self.serviceEndpoints,
-        {{/first(serviceEndpoints)}}
-        {{#first(partitionEndpoints)}}
-                    partitionEndpoints: Self.partitionEndpoints,
-        {{/first(partitionEndpoints)}}
-        {{#first(variantEndpoints)}}
-                    variantEndpoints: Self.variantEndpoints,
-        {{/first(variantEndpoints)}}
-        {{#errorTypes}}
-                    errorType: {{.}}.self,
-        {{/errorTypes}}
-        {{#xmlNamespace}}
-                    xmlNamespace: "{{.}}",
-        {{/xmlNamespace}}
+                if let endpoint {
+                    self = .init(
+                        client: client,
+                        region: region, 
+                        endpointProviders: .init(.static(endpoint)),
         {{#middlewareClass}}
-                    middleware: {{.}},
+                        middleware: {{.}},
         {{/middlewareClass}}
         {{^middlewareClass}}
-                    middleware: middleware,
+                        middleware: middleware,
         {{/middlewareClass}}
-                    timeout: timeout,
-                    byteBufferAllocator: byteBufferAllocator,
-                    options: options
-                )
-                {{#endpointDiscovery}}
-                self.endpointStorage = .init()
-                {{/endpointDiscovery}}
+                        timeout: timeout,
+                        byteBufferAllocator: byteBufferAllocator,
+                        options: options
+                    )
+                } else {
+                    self = .init(
+                        client: client,
+                        region: region, 
+                        endpointProviders: .init(
+                            .environment(sdkID: "{{sdkId}}"),
+                            {{endpointProvider}}
+                        ),
+        {{#middlewareClass}}
+                        middleware: {{.}},
+        {{/middlewareClass}}
+        {{^middlewareClass}}
+                        middleware: middleware,
+        {{/middlewareClass}}
+                        timeout: timeout,
+                        byteBufferAllocator: byteBufferAllocator,
+                        options: options
+                    )
+                }
             }
 
         {{#middlewareClass}}
             /// Initialize the {{name}} client
             /// - parameters:
             ///     - client: AWSClient used to process requests
-        {{#regionalized}}
             ///     - region: Region of server you want to communicate with. This will override the partition parameter.
-        {{/regionalized}}
-            ///     - partition: AWS partition where service resides, standard (.aws), china (.awscn), government (.awsusgov).
             ///     - endpoint: Custom endpoint URL to use instead of environment overrides or standard AWS servers
             ///     - middleware: Middleware chain used to edit requests before they are sent and responses before they are decoded 
             ///     - timeout: Timeout value for HTTP requests
@@ -149,64 +124,43 @@ extension Templates {
             ///     - options: Service options
             {{scope}} init(
                 client: AWSClient,
-        {{#regionalized}}
                 region: SotoCore.Region? = nil,
-        {{/regionalized}}
-                partition: AWSPartition = .aws,
                 endpoint: String? = nil,
                 middleware: some AWSMiddlewareProtocol,
                 timeout: Swift.Duration? = nil,
                 byteBufferAllocator: ByteBufferAllocator = ByteBufferAllocator(),
                 options: AWSServiceConfig.Options = []
             ) {
-                self.client = client
-                self.config = AWSServiceConfig(
-        {{#regionalized}}
-                    region: region,
-                    partition: region?.partition ?? partition,
-        {{/regionalized}}
-        {{^regionalized}}
-                    region: nil,
-                    partition: partition,
-        {{/regionalized}}
-        {{#amzTarget}}
-                    amzTarget: "{{.}}",
-        {{/amzTarget}}
-                    serviceName: "{{name}}",
-                    sdkId: "{{sdkId}}",
-                    serviceIdentifier: "{{endpointPrefix}}",
-        {{#signingName}}
-                    signingName: "{{.}}",
-        {{/signingName}}
-                    serviceProtocol: {{protocol}},
-                    apiVersion: "{{apiVersion}}",
-                    endpoint: endpoint,
-        {{#first(serviceEndpoints)}}
-                    serviceEndpoints: Self.serviceEndpoints,
-        {{/first(serviceEndpoints)}}
-        {{#first(partitionEndpoints)}}
-                    partitionEndpoints: Self.partitionEndpoints,
-        {{/first(partitionEndpoints)}}
-        {{#first(variantEndpoints)}}
-                    variantEndpoints: Self.variantEndpoints,
-        {{/first(variantEndpoints)}}
-        {{#errorTypes}}
-                    errorType: {{.}}.self,
-        {{/errorTypes}}
-        {{#xmlNamespace}}
-                    xmlNamespace: "{{.}}",
-        {{/xmlNamespace}}
-                    middleware: AWSMiddlewareStack {
-                        middleware
-                        {{middlewareClass}}
-                    },
-                    timeout: timeout,
-                    byteBufferAllocator: byteBufferAllocator,
-                    options: options
-                )
-                {{#endpointDiscovery}}
-                self.endpointStorage = .init()
-                {{/endpointDiscovery}}
+                if let endpoint {
+                    self = .init(
+                        client: client,
+                        region: region, 
+                        endpointProviders: .init(.static(endpoint)),
+                        middleware: AWSMiddlewareStack {
+                            middleware
+                            {{middlewareClass}}
+                        },
+                        timeout: timeout,
+                        byteBufferAllocator: byteBufferAllocator,
+                        options: options
+                    )
+                } else {
+                    self = .init(
+                        client: client,
+                        region: region, 
+                        endpointProviders: .init(
+                            .environment(sdkID: "{{sdkId}}"),
+                            {{endpointProvider}}
+                        ),
+                        middleware: AWSMiddlewareStack {
+                            middleware
+                            {{middlewareClass}}
+                        },
+                        timeout: timeout,
+                        byteBufferAllocator: byteBufferAllocator,
+                        options: options
+                    )
+                }
             }
         {{/middlewareClass}}
 
@@ -230,7 +184,7 @@ extension Templates {
 
         {{#first(variantEndpoints)}}
             /// FIPS and dualstack endpoints
-            static var variantEndpoints: [EndpointVariantType: AWSServiceConfig.EndpointVariant] {[
+            static var variantEndpoints: [EndpointVariantType: ClassicEndpointProvider.EndpointVariant] {[
         {{#variantEndpoints}}
                 [{{variant}}]: .init(endpoints: [
         {{#endpoints.endpoints}}
@@ -240,6 +194,46 @@ extension Templates {
         {{/variantEndpoints}}
             ]}
         {{/first(variantEndpoints)}}
+
+            /// Internal initializer
+            private init<each Provider: EndpointProvider>(
+                client: AWSClient,
+                region: SotoCore.Region?,
+                endpointProviders: EndpointProviderList<repeat each Provider>,
+                middleware: AWSMiddlewareProtocol?,
+                timeout: Swift.Duration? = nil,
+                byteBufferAllocator: ByteBufferAllocator,
+                options: AWSServiceConfig.Options
+            ) {
+                self.client = client
+                self.config = AWSServiceConfig(
+                    region: region,
+        {{#amzTarget}}
+                    amzTarget: "{{.}}",
+        {{/amzTarget}}
+                    serviceName: "{{name}}",
+                    serviceIdentifier: "{{endpointPrefix}}",
+        {{#signingName}}
+                    signingName: "{{.}}",
+        {{/signingName}}
+                    serviceProtocol: {{protocol}},
+                    apiVersion: "{{apiVersion}}",
+                    endpointProviders: endpointProviders,
+        {{#errorTypes}}
+                    errorType: {{.}}.self,
+        {{/errorTypes}}
+        {{#xmlNamespace}}
+                    xmlNamespace: "{{.}}",
+        {{/xmlNamespace}}
+                    middleware: middleware,
+                    timeout: timeout,
+                    byteBufferAllocator: byteBufferAllocator,
+                    options: options
+                )
+                {{#endpointDiscovery}}
+                self.endpointStorage = .init()
+                {{/endpointDiscovery}}
+            }
 
             // MARK: API Calls
         {{#operations}}
