@@ -130,29 +130,9 @@ struct AwsService {
         }
         context["xmlNamespace"] = service.trait(type: XmlNamespaceTrait.self)?.uri
         context["middlewareClass"] = self.getMiddleware(for: service)
+        context["endpointProvider"] = self.generateEndpointProvider(service: service)
         context["endpointDiscovery"] = service.trait(type: AwsClientEndpointDiscoveryTrait.self)?.operation.shapeName.toSwiftVariableCase()
 
-        let endpoints = self.getServiceEndpoints()
-            .sorted { $0.key < $1.key }
-            .map { "\"\($0.key)\": \"\($0.value)\"" }
-        if endpoints.count > 0 {
-            context["serviceEndpoints"] = endpoints
-        }
-
-        let isRegionalized: Bool? = self.endpoints.partitions.reduce(nil) {
-            guard let regionalized = $1.services[self.serviceEndpointPrefix]?.isRegionalized else { return $0 }
-            return ($0 ?? false) || regionalized
-        }
-        context["regionalized"] = isRegionalized ?? true
-        if isRegionalized != true {
-            context["partitionEndpoints"] = self.getPartitionEndpoints()
-                .map { (partition: $0.key, endpoint: $0.value.endpoint, region: $0.value.region) }
-                .sorted { $0.partition < $1.partition }
-                .map { ".\($0.partition.toSwiftRegionEnumCase()): (endpoint: \"\($0.endpoint)\", region: .\($0.region.toSwiftRegionEnumCase()))" }
-        }
-        context["variantEndpoints"] = self.getVariantEndpoints()
-            .map { (variant: $0.key, endpoints: $0.value) }
-            .sorted { $0.variant < $1.variant }
         context["operations"] = operationContexts.values.sorted { $0.funcName < $1.funcName }
         let paginators = try self.generatePaginatorContext(operationContexts)
         let waiters = try self.generateWaiterContexts(operationContexts)
@@ -697,6 +677,124 @@ struct AwsService {
         return split.map { String($0).toSwiftVariableCase() }.joined(separator: ".")
     }
 
+    func generateEndpointProvider(service: SotoSmithy.ServiceShape) -> String {
+        let tab = "                    "
+        let string: String =
+            if let regionalEndpointTrait = service.trait(type: AwsStandardRegionalEndpointsTrait.self) {
+                generateStandardRegionalEndpointProvider(tab: tab, trait: regionalEndpointTrait)
+            } else {
+                generateClassicEndpointProvider(tab: tab)
+            }
+        if service.hasTrait(type: AwsEndpointDualStackOnlyTrait.self) {
+            return "DualStackOnlyEndpointProvider(\(string))"
+        }
+        return string
+    }
+
+    func generateStandardRegionalEndpointProvider(tab: String, trait: AwsStandardRegionalEndpointsTrait) -> String {
+        let hasPartitionSpecialCases =
+            if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 { true } else { false }
+        let hasRegionSpecialCases =
+            if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 { true } else { false }
+        if !hasPartitionSpecialCases, !hasRegionSpecialCases {
+            return "StandardEndpointProvider()"
+        }
+        var string = "StandardEndpointProvider("
+        if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 {
+            string += "\n\(tab)    partitionSpecialCases: ["
+            for specialCases in partitionSpecialCases.sorted(by: { $0.key < $1.key }) {
+                string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
+                for specialCase in specialCases.value {
+                    let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
+                    let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
+                    string += "\n\(tab)            .init(endpoint: .init(\"\(specialCase.endpoint)\")\(dualStack)\(fips)),"
+                }
+                string += "\n\(tab)        ],"
+            }
+            string += "\n\(tab)    ]\(hasRegionSpecialCases ? "," : "")"
+        }
+        if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 {
+            string += "\n\(tab)    regionSpecialCases: ["
+            for specialCases in regionSpecialCases.sorted(by: { $0.key < $1.key }) {
+                string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
+                for specialCase in specialCases.value {
+                    let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
+                    let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
+                    let signingRegion = specialCase.signingRegion != nil ? ", signingRegion: \(specialCase.signingRegion!)" : ""
+                    string += "\n\(tab)            .init(endpoint: .init(\"\(specialCase.endpoint)\")\(dualStack)\(fips)\(signingRegion)),"
+                }
+                string += "\n\(tab)        ],"
+            }
+            string += "\n\(tab)    ]"
+        }
+
+        string += "\n\(tab))"
+        return string
+    }
+
+    func generateClassicEndpointProvider(tab: String) -> String {
+        let isRegionalized: Bool? = self.endpoints.partitions.reduce(nil) {
+            guard let regionalized = $1.services[self.serviceEndpointPrefix]?.isRegionalized else { return $0 }
+            return ($0 ?? false) || regionalized
+        }
+
+        let serviceEndpoints = self.getServiceEndpoints()
+        let partitionEndpoints = isRegionalized != true ? self.getPartitionEndpoints() : [:]
+        let variantEndpoints = self.getVariantEndpoints()
+        if serviceEndpoints.count > 0 || partitionEndpoints.count > 0 || variantEndpoints.count > 0 {
+            return generateClassicEndpointProvider(
+                tab: tab,
+                serviceEndpoints: serviceEndpoints,
+                partitionEndpoints: partitionEndpoints,
+                variantEndpoints: variantEndpoints
+            )
+        } else {
+            return "StandardEndpointProvider()"
+        }
+    }
+
+    func generateClassicEndpointProvider(
+        tab: String,
+        serviceEndpoints: [(key: String, value: String)],
+        partitionEndpoints: [String: (endpoint: String, region: String)],
+        variantEndpoints: [String: VariantContext]
+    ) -> String {
+        var string = "ClassicEndpointProvider("
+        if serviceEndpoints.count > 0 {
+            string += "\n\(tab)    serviceEndpoints: ["
+            for endpoint in serviceEndpoints {
+                string += "\n\(tab)        \"\(endpoint.key)\": \"\(endpoint.value)\","
+            }
+            string += "\n\(tab)    ],"
+        }
+
+        if partitionEndpoints.count > 0 {
+            string += "\n\(tab)    partitionEndpoints: ["
+            for partition in partitionEndpoints.map({ $0 }).sorted(by: { $0.key < $1.key }) {
+                string +=
+                    "\n\(tab)        .\(partition.key.toSwiftRegionEnumCase()): (endpoint: \"\(partition.value.endpoint)\", region: .\(partition.value.region.toSwiftRegionEnumCase())),"
+            }
+            string += "\n\(tab)    ],"
+        }
+
+        if variantEndpoints.count > 0 {
+            string += "\n\(tab)    variantEndpoints: ["
+            for variant in variantEndpoints.map({ $0 }).sorted(by: { $0.key < $1.key }) {
+                guard variant.value.endpoints.count > 0 else { continue }
+                string +=
+                    "\n\(tab)        [\(variant.key)]: .init(endpoints: ["
+                for endpoint in variant.value.endpoints {
+                    string += "\n\(tab)            \"\(endpoint.region)\": \"\(endpoint.hostname)\","
+                }
+                string += "\n\(tab)        ]),"
+            }
+            string += "\n\(tab)    ],"
+        }
+        string += "\n\(tab)),"
+
+        return string
+    }
+
     /// Service endpoints from API and Endpoints structure
     func getServiceEndpoints() -> [(key: String, value: String)] {
         // create dictionary of endpoint name to Endpoint and partition from across all partitions
@@ -725,7 +823,7 @@ struct AwsService {
                 return (key: $0.key, value: "\(self.serviceEndpointPrefix).\($0.key).amazonaws.com")
             }
             return nil
-        }
+        }.sorted { $0.key < $1.key }
     }
 
     // return dictionary of partition endpoints keyed by endpoint name
