@@ -663,7 +663,7 @@ struct AwsService {
         var string = "StandardEndpointProvider("
         if let partitionSpecialCases = trait.partitionSpecialCases, partitionSpecialCases.count > 0 {
             string += "\n\(tab)    partitionSpecialCases: ["
-            for specialCases in partitionSpecialCases {
+            for specialCases in partitionSpecialCases.sorted(by: { $0.key < $1.key }) {
                 string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
                 for specialCase in specialCases.value {
                     let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
@@ -676,7 +676,7 @@ struct AwsService {
         }
         if let regionSpecialCases = trait.regionSpecialCases, regionSpecialCases.count > 0 {
             string += "\n\(tab)    regionSpecialCases: ["
-            for specialCases in regionSpecialCases {
+            for specialCases in regionSpecialCases.sorted(by: { $0.key < $1.key }) {
                 string += "\n\(tab)        .\(specialCases.key.toSwiftRegionEnumCase()): ["
                 for specialCase in specialCases.value {
                     let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
