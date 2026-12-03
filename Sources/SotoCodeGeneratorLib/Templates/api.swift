@@ -208,9 +208,9 @@ extension Templates {
                 self.client = client
                 self.config = AWSServiceConfig(
                     region: region,
-        {{#amzTarget}}
-                    amzTarget: "{{.}}",
-        {{/amzTarget}}
+        {{#serviceShapeName}}
+                    serviceShapeName: "{{.}}",
+        {{/serviceShapeName}}
                     serviceName: "{{name}}",
                     serviceIdentifier: "{{endpointPrefix}}",
         {{#signingName}}
