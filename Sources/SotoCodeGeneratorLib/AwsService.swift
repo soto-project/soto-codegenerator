@@ -682,6 +682,8 @@ struct AwsService {
         let string: String =
             if let regionalEndpointTrait = service.trait(type: AwsStandardRegionalEndpointsTrait.self) {
                 generateStandardRegionalEndpointProvider(tab: tab, trait: regionalEndpointTrait)
+            } else if let partitionEndpointTrait = service.trait(type: AwsStandardPartitionalEndpointsTrait.self) {
+                generateStandardPartitionalEndpointProvider(tab: tab, trait: partitionEndpointTrait)
             } else {
                 generateClassicEndpointProvider(tab: tab)
             }
@@ -720,7 +722,8 @@ struct AwsService {
                 for specialCase in specialCases.value {
                     let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
                     let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
-                    let signingRegion = specialCase.signingRegion != nil ? ", signingRegion: \(specialCase.signingRegion!)" : ""
+                    let signingRegion =
+                        specialCase.signingRegion != nil ? ", signingRegion: .\(specialCase.signingRegion!.toSwiftRegionEnumCase())" : ""
                     string += "\n\(tab)            .init(endpoint: .init(\"\(specialCase.endpoint)\")\(dualStack)\(fips)\(signingRegion)),"
                 }
                 string += "\n\(tab)        ],"
@@ -730,6 +733,52 @@ struct AwsService {
 
         string += "\n\(tab))"
         return string
+    }
+
+    func generateStandardPartitionalEndpointProvider(tab: String, trait: AwsStandardPartitionalEndpointsTrait) -> String {
+        let endpointPatternType =
+            switch trait.endpointPatternType {
+            case "service_dnsSuffix":
+                ".serviceDNSSuffix"
+            case "service_region_dnsSuffix":
+                ".serviceRegionDNSSuffix"
+            case "aws_recommended":
+                ".awsRecommended"
+            default:
+                fatalError("Unrecognised endpoint pattern type: \(trait.endpointPatternType)")
+            }
+        if let partitionSpecialCases = trait.partitionEndpointSpecialCases, partitionSpecialCases.count > 0 {
+            var string = "StandardPartitionEndpointProvider(\n\(tab)    endpointPatternType: \(endpointPatternType),"
+            string += "\n\(tab)        partitionEndpointSpecialCases: ["
+            for specialCases in partitionSpecialCases {
+                string += "\n\(tab)            .\(specialCases.key.toSwiftRegionEnumCase()): ["
+                for specialCase in specialCases.value {
+                    let endpointRegion =
+                        if let endpoint = specialCase.endpoint {
+                            if let region = specialCase.region {
+                                "endpoint: \"\(endpoint)\", region: .\(region.toSwiftRegionEnumCase())"
+                            } else {
+                                "endpoint: \"\(endpoint)\""
+                            }
+                        } else if let region = specialCase.region {
+                            "region: .\(region.toSwiftRegionEnumCase())"
+                        } else {
+                            fatalError(
+                                "Cannot have a aws.endpoints#standardPartitionalEndpoints trait special case which doesn't override either the endpoint pattern or region"
+                            )
+                        }
+                    let dualStack = specialCase.dualStack != nil ? ", dualStack: \(specialCase.dualStack!)" : ""
+                    let fips = specialCase.fips != nil ? ", fips: \(specialCase.fips!)" : ""
+                    string += "\n\(tab)                .init(\(endpointRegion)\(dualStack)\(fips)),"
+                }
+                string += "\n\(tab)            ],"
+            }
+            string += "\n\(tab)    ]"
+            string += "\n\(tab))"
+            return string
+        } else {
+            return "StandardPartitionEndpointProvider(endpointPatternType: \(endpointPatternType))"
+        }
     }
 
     func generateClassicEndpointProvider(tab: String) -> String {
