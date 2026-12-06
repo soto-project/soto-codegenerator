@@ -124,12 +124,12 @@ struct RemoveTraitPatch: ShapePatch {
 
 /// Edit trait attached to shape
 struct EditTraitPatch<T: StaticTrait>: ShapePatch {
-    let edit: (T) -> (T)
+    let edit: (T) throws -> (T)
     func patch(shape: Shape) throws -> Shape? {
         guard let trait = shape.trait(type: T.self) else {
             throw PatchError(message: "Does not have trait \(T.staticName)")
         }
-        let newTrait = self.edit(trait)
+        let newTrait = try self.edit(trait)
         shape.remove(trait: T.self)
         shape.add(trait: newTrait)
         return nil
