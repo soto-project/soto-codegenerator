@@ -750,7 +750,7 @@ struct AwsService {
         if let partitionSpecialCases = trait.partitionEndpointSpecialCases, partitionSpecialCases.count > 0 {
             var string = "StandardPartitionEndpointProvider(\n\(tab)    endpointPatternType: \(endpointPatternType),"
             string += "\n\(tab)        partitionEndpointSpecialCases: ["
-            for specialCases in partitionSpecialCases {
+            for specialCases in partitionSpecialCases.sorted(by: { $0.key < $1.key }) {
                 string += "\n\(tab)            .\(specialCases.key.toSwiftRegionEnumCase()): ["
                 for specialCase in specialCases.value {
                     let endpointRegion =
