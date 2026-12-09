@@ -32,6 +32,26 @@ extension Model {
             "com.amazonaws.amplify#App$environmentVariables": RemoveTraitPatch(trait: RequiredTrait.self),
             "com.amazonaws.amplify#App$repository": RemoveTraitPatch(trait: RequiredTrait.self),
         ],
+        "BCMDataExports": [
+            // The service is dual stack only, but its iso partition special cases are marked `dualStack: false`,
+            // so they never match. The endpoint rule set in the same model uses them for every request.
+            // Mark them `dualStack: true` so the generated endpoints agree with the rule set.
+            // https://github.com/soto-project/soto/pull/830#discussion_r4815716855
+            // The patch throws once no special case has `dualStack: false`, so code generation fails when the model is fixed.
+            "com.amazonaws.bcmdataexports#AWSBillingAndCostManagementDataExports": EditTraitPatch {
+                (trait: AwsStandardPartitionalEndpointsTrait) in
+                let specialCases = trait.partitionEndpointSpecialCases ?? [:]
+                guard specialCases.values.joined().contains(where: { $0.dualStack == false }) else {
+                    throw PatchError(message: "No partition endpoint special case has dualStack false. Remove this patch")
+                }
+                return .init(
+                    endpointPatternType: trait.endpointPatternType,
+                    partitionEndpointSpecialCases: specialCases.mapValues { cases in
+                        cases.map { .init(endpoint: $0.endpoint, region: $0.region, dualStack: true, fips: $0.fips) }
+                    }
+                )
+            }
+        ],
         "BedrockAgentRuntime": [
             // https://github.com/soto-project/soto/issues/744
             "com.amazonaws.bedrockagentruntime#FlowOutputEvent$nodeType": RemoveTraitPatch(trait: RequiredTrait.self)

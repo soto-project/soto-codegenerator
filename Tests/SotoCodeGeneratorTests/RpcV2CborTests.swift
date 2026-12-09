@@ -23,16 +23,8 @@ import Testing
 
 @Suite("rpcv2Cbor")
 struct RpcV2CborTests {
-    /// Register the traits the generator needs. Registration is global state, so do it once.
-    private static let registered: Void = {
-        Smithy.registerShapesAndTraits()
-        Smithy.registerAWSTraits()
-        Smithy.registerTraitTypes(
-            SotoInputShapeTrait.self,
-            SotoOutputShapeTrait.self,
-            SmithyProtocolsRPCv2CBORTrait.self
-        )
-    }()
+    /// Register the traits the generator needs
+    private static var registered: Void { SmithyRegistration.registered }
 
     /// Smithy JSON AST for a small service. `protocolTraits` are the protocol traits placed on the service.
     private static func modelJSON(protocolTraits: [String]) -> String {
