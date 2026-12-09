@@ -17,7 +17,7 @@ extension Templates {
         {{%CONTENT_TYPE:TEXT}}
         // MARK: Waiters
 
-        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         extension {{name}} {
         {{#waiters}}
             /// Waiter for operation ``{{operation.funcName}}(_:logger:)``.

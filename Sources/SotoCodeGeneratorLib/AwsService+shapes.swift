@@ -705,6 +705,7 @@ extension AwsService {
         switch self.serviceName {
         case "DynamoDB":
             """
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
             extension DynamoDB.AttributeValue: Equatable {
                 public static func == (lhs: Self, rhs: Self) -> Bool {
                     switch (lhs, rhs) {

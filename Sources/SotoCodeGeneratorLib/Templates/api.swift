@@ -39,6 +39,7 @@ extension Templates {
         {{>comment}}
         {{/description}}
         {{/first(description)}}
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         {{scope}} struct {{ name }}: AWSService {
             // MARK: Member variables
 
@@ -326,6 +327,7 @@ extension Templates {
         {{/endpointDiscovery}}
         }
 
+        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         extension {{ name }} {
             /// Initializer required by `AWSService.with(middlewares:timeout:byteBufferAllocator:options)`. You are not able to use this initializer directly as there are not public
             /// initializers for `AWSServiceConfig.Patch`. Please use `AWSService.with(middlewares:timeout:byteBufferAllocator:options)` instead.
