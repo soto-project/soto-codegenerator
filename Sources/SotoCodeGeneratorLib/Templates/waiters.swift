@@ -32,7 +32,7 @@ extension Templates {
             {{scope}} func waitUntil{{waiterName}}(
                 _ input: {{operation.inputShape}},
                 maxWaitTime: Swift.Duration? = nil,
-                logger: Logger = AWSClient.loggingDisabled
+                logger: Logger = .current
             ) async throws {
                 let waiter = AWSClient.Waiter<{{operation.inputShape}}, _>(
                     acceptors: [
@@ -83,7 +83,7 @@ extension Templates {
                 {{#operation.initParameters}}
                 {{parameter}}: {{type}}{{#default}} = {{.}}{{/default}},
                 {{/operation.initParameters}}
-                logger: {{logger}} = AWSClient.loggingDisabled        
+                logger: {{logger}} = .current        
             ) async throws {
                 let input = {{operation.inputShape}}(
                 {{^empty(operation.initParameters)}}

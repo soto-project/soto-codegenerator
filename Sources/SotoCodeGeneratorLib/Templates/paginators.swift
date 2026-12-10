@@ -31,7 +31,7 @@ extension Templates {
             @inlinable
             {{scope}} func {{operation.funcName}}Paginator(
                 _ input: {{operation.inputShape}},
-                logger: {{logger}} = AWSClient.loggingDisabled
+                logger: {{logger}} = .current
             ) -> AWSClient.PaginatorSequence<{{operation.inputShape}}, {{operation.outputShape}}> {
                 return .init(
                     input: input,
@@ -63,7 +63,7 @@ extension Templates {
                 {{#initParameters}}
                 {{parameter}}: {{type}}{{#default}} = {{.}}{{/default}},
                 {{/initParameters}}
-                logger: {{logger}} = AWSClient.loggingDisabled        
+                logger: {{logger}} = .current        
             ) -> AWSClient.PaginatorSequence<{{operation.inputShape}}, {{operation.outputShape}}> {
                 let input = {{inputShape}}(
         {{^empty(initParameters)}}
