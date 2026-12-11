@@ -1071,6 +1071,7 @@ extension AwsService {
         let shapes: [ShapeType]
         let errors: [String: Any]?
         var scope: String
+        var availability: String
         let extraCode: String?
     }
 

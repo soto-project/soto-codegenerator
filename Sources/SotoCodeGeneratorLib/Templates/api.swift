@@ -65,7 +65,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
-            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+            @available({{{availability}}})
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -123,7 +123,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
-            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+            @available({{{availability}}})
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -198,7 +198,7 @@ extension Templates {
         {{/first(variantEndpoints)}}
 
             /// Internal initializer
-            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+            @available({{{availability}}})
             private init<each Provider: EndpointProvider>(
                 client: AWSClient,
                 region: SotoCore.Region?,
@@ -251,7 +251,7 @@ extension Templates {
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
         {{#requiresAvailability}}
-            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+            @available({{{availability}}})
         {{/requiresAvailability}}
             @Sendable
             @inlinable
@@ -302,7 +302,7 @@ extension Templates {
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
         {{#requiresAvailability}}
-            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+            @available({{{availability}}})
         {{/requiresAvailability}}
             @inlinable
             {{scope}} func {{funcName}}(

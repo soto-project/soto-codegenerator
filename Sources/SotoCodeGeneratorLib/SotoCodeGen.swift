@@ -167,7 +167,7 @@ public struct SotoCodeGen {
             let config = try JSONDecoder().decode(ConfigFile.self, from: configData)
             return config
         } else {
-            return .init(services: [:], access: .public)
+            return .init(services: [:], access: .public, availability: nil)
         }
     }
 
@@ -240,8 +240,11 @@ public struct SotoCodeGen {
 
         var shapesContext = try service.generateShapesContext()
         var apiContext = try service.generateServiceContext()
+        let availability = config.availability ?? ConfigFile.defaultAvailability
         shapesContext.scope = scope
+        shapesContext.availability = availability
         apiContext["scope"] = scope
+        apiContext["availability"] = availability
 
         let api = self.library.render(apiContext, withTemplate: "api")!
         if try api
