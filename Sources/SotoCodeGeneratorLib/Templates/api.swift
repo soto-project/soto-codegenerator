@@ -255,7 +255,7 @@ extension Templates {
         {{/requiresAvailability}}
             @Sendable
             @inlinable
-            {{scope}} func {{funcName}}({{#inputShape}}_ input: {{.}}, {{/inputShape}}logger: {{logger}} = AWSClient.loggingDisabled) async throws{{#outputShape}} -> {{.}}{{/outputShape}} {
+            {{scope}} func {{funcName}}({{#inputShape}}_ input: {{.}}, {{/inputShape}}logger: {{logger}} = .current) async throws{{#outputShape}} -> {{.}}{{/outputShape}} {
             {{#taskLocals}}
                 try await {{taskLocalName}}.withValue(.init({{#taskLocalParams}}{{key}}: {{value}}{{^last()}}, {{/last()}}{{/taskLocalParams}})) {
                     try await self.client.execute(
@@ -309,7 +309,7 @@ extension Templates {
                 {{#initParameters}}
                 {{parameter}}: {{type}}{{#default}} = {{.}}{{/default}},
                 {{/initParameters}}
-                logger: {{logger}} = AWSClient.loggingDisabled        
+                logger: {{logger}} = .current        
             ) async throws{{#outputShape}} -> {{.}}{{/outputShape}} {
                 let input = {{inputShape}}(
         {{^empty(initParameters)}}
