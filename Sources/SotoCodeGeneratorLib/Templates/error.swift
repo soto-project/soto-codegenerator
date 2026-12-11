@@ -19,7 +19,6 @@ extension Templates {
 
         /// Error enum for {{name}}
         {{#withAssociatedValues}}
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         {{scope}} struct {{errorName}}: AWSErrorType, Decodable {
             @nonexhaustive
             {{scope}} enum Code: Sendable {
@@ -32,7 +31,6 @@ extension Templates {
             }
         {{/withAssociatedValues}}
         {{^withAssociatedValues}}
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         {{scope}} struct {{errorName}}: AWSErrorType, Decodable {
             @nonexhaustive
             {{scope}} enum Code: String, Sendable, Equatable {

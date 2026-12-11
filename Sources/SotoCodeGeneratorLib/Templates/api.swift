@@ -39,7 +39,6 @@ extension Templates {
         {{>comment}}
         {{/description}}
         {{/first(description)}}
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         {{scope}} struct {{ name }}: AWSService {
             // MARK: Member variables
 
@@ -66,6 +65,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -123,6 +123,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -197,6 +198,7 @@ extension Templates {
         {{/first(variantEndpoints)}}
 
             /// Internal initializer
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
             private init<each Provider: EndpointProvider>(
                 client: AWSClient,
                 region: SotoCore.Region?,
@@ -248,6 +250,9 @@ extension Templates {
         {{#deprecated}}
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
+        {{#requiresAvailability}}
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        {{/requiresAvailability}}
             @Sendable
             @inlinable
             {{scope}} func {{funcName}}({{#inputShape}}_ input: {{.}}, {{/inputShape}}logger: {{logger}} = AWSClient.loggingDisabled) async throws{{#outputShape}} -> {{.}}{{/outputShape}} {
@@ -296,6 +301,9 @@ extension Templates {
         {{#deprecated}}
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
+        {{#requiresAvailability}}
+            @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        {{/requiresAvailability}}
             @inlinable
             {{scope}} func {{funcName}}(
                 {{#initParameters}}
@@ -327,7 +335,6 @@ extension Templates {
         {{/endpointDiscovery}}
         }
 
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         extension {{ name }} {
             /// Initializer required by `AWSService.with(middlewares:timeout:byteBufferAllocator:options)`. You are not able to use this initializer directly as there are not public
             /// initializers for `AWSServiceConfig.Patch`. Please use `AWSService.with(middlewares:timeout:byteBufferAllocator:options)` instead.

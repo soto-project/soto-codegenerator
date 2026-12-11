@@ -17,7 +17,7 @@ extension Templates {
         {{%CONTENT_TYPE:TEXT}}
         // MARK: Paginators
 
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
+        @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
         extension {{name}} {
         {{#paginators}}
             /// Return PaginatorSequence for operation ``{{operation.funcName}}(_:logger:)``.
@@ -83,7 +83,6 @@ extension Templates {
         }
 
         {{#paginatorShapes}}
-        @available(macOS 15, iOS 18, tvOS 18, watchOS 11, *)
         extension {{name}}.{{inputShape}}: {{paginatorProtocol}} {
             @inlinable
             {{scope}} func usingPaginationToken(_ token: {{tokenType}}) -> {{name}}.{{inputShape}} {
