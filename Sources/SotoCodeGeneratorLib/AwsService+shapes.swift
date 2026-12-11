@@ -61,6 +61,7 @@ extension AwsService {
             shapes: shapeContexts,
             errors: errorContext.count > 0 ? errorContext : nil,
             scope: "public",
+            availability: ConfigFile.defaultAvailability,
             extraCode: self.generateExtraCode()
         )
     }
@@ -292,7 +293,8 @@ extension AwsService {
             codingKeys: contexts.codingKeys,
             validation: contexts.validation,
             requiresDefaultValidation: contexts.validation.count != contexts.members.count,
-            deprecatedMembers: contexts.members.compactMap { $0.deprecated ? $0.parameter : nil }
+            deprecatedMembers: contexts.members.compactMap { $0.deprecated ? $0.parameter : nil },
+            requiresAvailability: contexts.members.contains { $0.type.contains("AWSEventStream<") }
         )
     }
 

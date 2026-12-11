@@ -243,8 +243,18 @@ struct AwsService {
             documentationUrl: nil,  // added to comment
             endpointRequired: requireEndpointDiscovery.map { OperationContext.DiscoverableEndpoint(required: $0) },
             initParameters: initParamContext,
-            taskLocals: generateTaskLocals(operation: operation)
+            taskLocals: generateTaskLocals(operation: operation),
+            requiresAvailability: [inputShapeTarget, outputShapeTarget].contains { $0.map(self.shapeHasEventStreamMember) ?? false }
         )
+    }
+
+    /// Does the structure shape have a member that is an `AWSEventStream`
+    func shapeHasEventStreamMember(_ shapeId: ShapeId) -> Bool {
+        guard let shape = self.model.shape(for: shapeId) as? CollectionShape, let members = shape.members else { return false }
+        return members.values.contains { member in
+            self.model.shape(for: member.target)?.hasTrait(type: StreamingTrait.self) == true
+                && self.model.shape(for: member.target) is CollectionShape
+        }
     }
 
     func generateInitParameterContexts(_ inputShapeId: ShapeId) -> [OperationInitParamContext] {
@@ -1038,6 +1048,8 @@ extension AwsService {
         let endpointRequired: DiscoverableEndpoint?
         var initParameters: [OperationInitParamContext]
         let taskLocals: TaskLocalParameters?
+        /// True if the input or output shape has an `AWSEventStream` member, which needs macOS 15
+        let requiresAvailability: Bool
     }
 
     struct OperationInitParamContext {
@@ -1059,6 +1071,7 @@ extension AwsService {
         let shapes: [ShapeType]
         let errors: [String: Any]?
         var scope: String
+        var availability: String
         let extraCode: String?
     }
 
@@ -1262,6 +1275,8 @@ extension AwsService {
         let validation: [ValidationContext]
         let requiresDefaultValidation: Bool
         let deprecatedMembers: [String]
+        /// True if a member is an `AWSEventStream`, which needs macOS 15
+        let requiresAvailability: Bool
     }
 
     struct WaiterContext {

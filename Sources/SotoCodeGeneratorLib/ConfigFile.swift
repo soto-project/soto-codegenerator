@@ -25,4 +25,10 @@ struct ConfigFile: Decodable {
 
     let services: [String: ServiceConfig]?
     let access: AccessControl?
+    /// Arguments of the `@available` attribute on generated API that needs macOS 15. For example `Soto 8.0, *`
+    /// when the generated code is in a package that defines the `Soto 8.0` availability macro.
+    let availability: String?
+
+    /// Availability of generated API when the configuration does not set one
+    static let defaultAvailability = "macOS 15, iOS 18, tvOS 18, watchOS 11, *"
 }

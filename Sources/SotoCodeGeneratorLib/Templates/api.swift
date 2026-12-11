@@ -65,6 +65,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
+            @available({{{availability}}})
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -122,6 +123,7 @@ extension Templates {
             ///     - timeout: Timeout value for HTTP requests
             ///     - byteBufferAllocator: Allocator for ByteBuffers
             ///     - options: Service options
+            @available({{{availability}}})
             {{scope}} init(
                 client: AWSClient,
                 region: SotoCore.Region? = nil,
@@ -196,6 +198,7 @@ extension Templates {
         {{/first(variantEndpoints)}}
 
             /// Internal initializer
+            @available({{{availability}}})
             private init<each Provider: EndpointProvider>(
                 client: AWSClient,
                 region: SotoCore.Region?,
@@ -247,6 +250,9 @@ extension Templates {
         {{#deprecated}}
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
+        {{#requiresAvailability}}
+            @available({{{availability}}})
+        {{/requiresAvailability}}
             @Sendable
             @inlinable
             {{scope}} func {{funcName}}({{#inputShape}}_ input: {{.}}, {{/inputShape}}logger: {{logger}} = .current) async throws{{#outputShape}} -> {{.}}{{/outputShape}} {
@@ -295,6 +301,9 @@ extension Templates {
         {{#deprecated}}
             @available(*, deprecated, message: "{{.}}")
         {{/deprecated}}
+        {{#requiresAvailability}}
+            @available({{{availability}}})
+        {{/requiresAvailability}}
             @inlinable
             {{scope}} func {{funcName}}(
                 {{#initParameters}}

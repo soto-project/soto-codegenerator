@@ -16,6 +16,9 @@ extension Templates {
     static let structTemplate = #"""
         {{%CONTENT_TYPE:TEXT}}
         {{! Template for a AWSShape }}
+        {{#requiresAvailability}}
+            @available({{{availability}}})
+        {{/requiresAvailability}}
             {{scope}} {{object}} {{name}}: {{shapeProtocol}} {
         {{#options}}
                 {{scope}} static let _options: AWSShapeOptions = [{{.}}]
