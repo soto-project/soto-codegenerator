@@ -43,7 +43,7 @@ extension Templates {
         {{/members}}
         {{#shapeCoding.requiresDecodeInit}}
 
-                {{scope}} init(from decoder: Decoder) throws {
+                {{scope}} init(from decoder: any Decoder) throws {
                     let container = try decoder.container(keyedBy: CodingKeys.self)
                     guard container.allKeys.count == 1, let key = container.allKeys.first else {
                         let context = DecodingError.Context(
@@ -68,7 +68,7 @@ extension Templates {
         {{/shapeCoding.requiresDecodeInit}}
         {{#shapeCoding.requiresEncode}}
 
-                {{scope}} func encode(to encoder: Encoder) throws {
+                {{scope}} func encode(to encoder: any Encoder) throws {
                     var container = encoder.container(keyedBy: CodingKeys.self)
                     switch self {
         {{#members}}

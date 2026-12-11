@@ -94,7 +94,7 @@ extension Templates {
         {{/empty(deprecatedMembers)}}
         {{#shapeCoding.requiresDecodeInit}}
 
-                {{scope}} init(from decoder: Decoder) throws {
+                {{scope}} init(from decoder: any Decoder) throws {
         {{#shapeCoding.requiresResponse}}
                     let response = decoder.awsResponseContainer
         {{/shapeCoding.requiresResponse}}
@@ -129,7 +129,7 @@ extension Templates {
         {{/shapeCoding.requiresDecodeInit}}
         {{#shapeCoding.requiresEncode}}
 
-                {{scope}} func encode(to encoder: Encoder) throws {
+                {{scope}} func encode(to encoder: any Encoder) throws {
         {{#shapeCoding.requiresResponse}}
                     let request = encoder.awsRequestContainer
         {{/shapeCoding.requiresResponse}}

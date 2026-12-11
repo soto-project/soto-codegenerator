@@ -17,10 +17,10 @@ extension Templates {
         {{%CONTENT_TYPE:TEXT}}
         {{>header}}
 
-        import HTTPTypes
-        import Logging
-        import NIOCore
-        @_exported import SotoCore
+        public import HTTPTypes
+        public import Logging
+        public import NIOCore
+        @_exported public import SotoCore
 
         #if canImport(FoundationEssentials)
         import FoundationEssentials
@@ -70,7 +70,7 @@ extension Templates {
                 region: SotoCore.Region? = nil,
                 endpoint: String? = nil,
         {{^middlewareClass}}
-                middleware: AWSMiddlewareProtocol? = nil,
+                middleware: (any AWSMiddlewareProtocol)? = nil,
         {{/middlewareClass}}
                 timeout: Swift.Duration? = nil,
                 byteBufferAllocator: ByteBufferAllocator = ByteBufferAllocator(),
@@ -200,7 +200,7 @@ extension Templates {
                 client: AWSClient,
                 region: SotoCore.Region?,
                 endpointProviders: EndpointProviderList<repeat each Provider>,
-                middleware: AWSMiddlewareProtocol?,
+                middleware: (any AWSMiddlewareProtocol)?,
                 timeout: Swift.Duration? = nil,
                 byteBufferAllocator: ByteBufferAllocator,
                 options: AWSServiceConfig.Options
