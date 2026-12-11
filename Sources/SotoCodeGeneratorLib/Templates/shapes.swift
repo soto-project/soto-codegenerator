@@ -22,9 +22,9 @@ extension Templates {
         {{/errors}}
 
         #if canImport(FoundationEssentials)
-        import FoundationEssentials
+        {{#publicFoundation}}public {{/publicFoundation}}import FoundationEssentials
         #else
-        import Foundation
+        {{#publicFoundation}}public {{/publicFoundation}}import Foundation
         #endif
         @_spi(SotoInternal) import SotoCore
 

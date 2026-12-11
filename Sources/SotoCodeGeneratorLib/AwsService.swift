@@ -582,6 +582,25 @@ struct AwsService {
         }
     }
 
+    func hasFoundationSymbols() -> (api: Bool, shapes: Bool) {
+        var shapeWithFoundationSymbols = false
+        for shape in model.shapes {
+            if let collectionShape = shape.value as? CollectionShape {
+                guard let members = collectionShape.members else { continue }
+                for member in members.values {
+                    guard let targetShape = model.shape(for: member.target) else { continue }
+                    if targetShape is TimestampShape {
+                        shapeWithFoundationSymbols = true
+                    }
+                    if shape.value.hasTrait(type: SotoRequestShapeTrait.self) {
+                        return (true, true)
+                    }
+                }
+            }
+        }
+        return (false, shapeWithFoundationSymbols)
+    }
+
     /// RPC v2 ignores the HTTP binding traits and serializes every member in the body under its own name.
     /// Remove the traits that would move a member into a header, query, path or raw payload, and the
     /// ones that rename a member or pick a timestamp format (`jsonName`, `xmlName`, `xmlFlattened`,

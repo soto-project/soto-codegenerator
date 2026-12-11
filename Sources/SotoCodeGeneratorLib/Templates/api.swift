@@ -23,9 +23,9 @@ extension Templates {
         @_exported public import SotoCore
 
         #if canImport(FoundationEssentials)
-        import FoundationEssentials
+        {{#publicFoundation}}public {{/publicFoundation}}import FoundationEssentials
         #else
-        import Foundation
+        {{#publicFoundation}}public {{/publicFoundation}}import Foundation
         #endif
 
         {{#middlewareFramework}}
