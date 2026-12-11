@@ -252,7 +252,8 @@ struct AwsService {
     func shapeHasEventStreamMember(_ shapeId: ShapeId) -> Bool {
         guard let shape = self.model.shape(for: shapeId) as? CollectionShape, let members = shape.members else { return false }
         return members.values.contains { member in
-            self.model.shape(for: member.target)?.hasTrait(type: StreamingTrait.self) == true && self.model.shape(for: member.target) is CollectionShape
+            self.model.shape(for: member.target)?.hasTrait(type: StreamingTrait.self) == true
+                && self.model.shape(for: member.target) is CollectionShape
         }
     }
 
