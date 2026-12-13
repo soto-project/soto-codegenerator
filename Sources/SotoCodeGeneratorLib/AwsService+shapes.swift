@@ -61,7 +61,6 @@ extension AwsService {
             shapes: shapeContexts,
             errors: errorContext.count > 0 ? errorContext : nil,
             scope: "public",
-            availability: ConfigFile.defaultAvailability,
             extraCode: self.generateExtraCode()
         )
     }
