@@ -248,6 +248,12 @@ struct AwsService {
         )
     }
 
+    /// Is the service protocol an RPC protocol (AWS JSON or Smithy RPC v2 CBOR)
+    var isRPCProtocol: Bool {
+        self.serviceProtocolTrait is AwsProtocolsAwsJson1_0Trait || self.serviceProtocolTrait is AwsProtocolsAwsJson1_1Trait
+            || self.serviceProtocolTrait is SmithyProtocolsRPCv2CBORTrait
+    }
+
     /// Does the structure shape have a member that is an `AWSEventStream`
     func shapeHasEventStreamMember(_ shapeId: ShapeId) -> Bool {
         guard let shape = self.model.shape(for: shapeId) as? CollectionShape, let members = shape.members else { return false }
@@ -1147,6 +1153,7 @@ extension AwsService {
             areQueryParams: Bool = false,
             isUnit: Bool = false,
             isPayload: Bool = false,
+            isEventStream: Bool = false,
             isCodable: Bool = false,
             isStatusCode: Bool = false,
             codableType: String
@@ -1158,6 +1165,7 @@ extension AwsService {
             self.areQueryParams = areQueryParams
             self.isUnit = isUnit
             self.isPayload = isPayload
+            self.isEventStream = isEventStream
             self.isCodable = isCodable
             self.isStatusCode = isStatusCode
             self.codableType = codableType
@@ -1170,6 +1178,9 @@ extension AwsService {
         var areQueryParams: Bool
         var isUnit: Bool
         var isPayload: Bool
+        /// Event stream in an RPC protocol output. The other output members are decoded from
+        /// the initial-response message at the start of the stream.
+        var isEventStream: Bool
         var isCodable: Bool
         var isStatusCode: Bool
         var codableType: String

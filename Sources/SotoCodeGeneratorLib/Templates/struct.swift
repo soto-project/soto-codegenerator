@@ -123,6 +123,9 @@ extension Templates {
         {{#isPayload}}
                     self.{{variable}} = try container.decode({{codableType}}.self)
         {{/isPayload}}
+        {{#isEventStream}}
+                    self.{{variable}} = try {{codableType}}(from: decoder)
+        {{/isEventStream}}
         {{#isStatusCode}}
                     self.{{variable}} = response.decodeStatus()
         {{/isStatusCode}}
