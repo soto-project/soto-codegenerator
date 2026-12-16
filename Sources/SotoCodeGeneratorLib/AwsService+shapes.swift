@@ -206,6 +206,15 @@ extension AwsService {
             xmlNamespace = shape.trait(type: XmlNamespaceTrait.self)?.uri
         }
         var xmlRootNodeName: String?
+        // In RPC protocols an output event stream is the whole response body, and the other output
+        // members are in the initial-response message at the start of the stream. A member with an
+        // httpPayload trait gets the rawPayload option below.
+        if isOutput, self.isRPCProtocol, self.shapeHasEventStreamMember(shapeId) {
+            if payloadMember == nil {
+                shapeOptions.append("rawPayload")
+            }
+            shapeOptions.append("eventStreamInitialResponse")
+        }
         // check streaming traits
         if let payloadMember = payloadMember, let payload = model.shape(for: payloadMember.value.target) {
             if serviceProtocolTrait is AwsProtocolsRestXmlTrait {
@@ -261,7 +270,8 @@ extension AwsService {
         if hasCustomCodableElements || typeIsUnion {
             // Has elements that require a custom container
             let hasNonDecodableElements = contexts.members.contains {
-                ($0.memberCoding.isCodable == false && $0.memberCoding.isPayload == false) || $0.memberCoding.inHostPrefix != nil
+                ($0.memberCoding.isCodable == false && $0.memberCoding.isPayload == false && $0.memberCoding.isEventStream == false)
+                    || $0.memberCoding.inHostPrefix != nil
             }
             let singleValueContainer = contexts.members.contains {
                 $0.memberCoding.isPayload == true
@@ -434,6 +444,8 @@ extension AwsService {
         } else if member.hasTrait(type: HttpLabelTrait.self), !isOutputShape {
             let aliasTrait = member.trait(named: serviceProtocolTrait.nameTrait.staticName) as? ProtocolAliasTrait
             memberCodableContext = .init(inURI: aliasTrait?.alias ?? name, codableType: type)
+        } else if isOutputShape, self.isRPCProtocol, targetShape is CollectionShape, targetShape.hasTrait(type: StreamingTrait.self) {
+            memberCodableContext = .init(isEventStream: true, codableType: type)
         } else if member.hasTrait(type: HttpPayloadTrait.self) || member.hasTrait(type: EventPayloadTrait.self)
             || targetShape.hasTrait(type: StreamingTrait.self)
         {
