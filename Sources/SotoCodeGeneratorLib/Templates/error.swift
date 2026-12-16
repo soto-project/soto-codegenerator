@@ -33,7 +33,7 @@ extension Templates {
         {{^withAssociatedValues}}
         {{scope}} struct {{errorName}}: AWSErrorType, Decodable {
             @nonexhaustive
-            {{scope}} enum Code: String, Sendable, Equatable {
+            {{scope}} enum Code: String, Sendable {
         {{#errors}}
         {{#comment}}
                 {{>comment}}
