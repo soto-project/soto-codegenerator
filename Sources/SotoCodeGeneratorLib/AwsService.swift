@@ -986,15 +986,12 @@ struct AwsService {
     func getShapeProtocol(_ shape: Shape, hasPayload: Bool) -> String? {
         let usedInInput = shape.hasTrait(type: SotoInputShapeTrait.self)
         let usedInOutput = shape.hasTrait(type: SotoOutputShapeTrait.self)
-        let isError = shape.hasTrait(type: SotoErrorShapeTrait.self)
         var shapeProtocol: String
         if usedInInput {
             shapeProtocol = "AWSEncodableShape"
             if usedInOutput {
                 shapeProtocol += " & AWSDecodableShape"
             }
-        } else if isError {
-            shapeProtocol = "AWSErrorShape"
         } else if usedInOutput {
             shapeProtocol = "AWSDecodableShape"
         } else {
