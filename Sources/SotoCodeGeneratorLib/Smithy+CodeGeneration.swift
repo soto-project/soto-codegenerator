@@ -109,13 +109,27 @@ extension MemberShape {
         if memberShape is StringShape {
             if memberShape.hasTrait(type: EnumTrait.self) { return self.target.shapeName.toSwiftClassCase() }
             if self.hasTrait(type: HttpPayloadTrait.self) {
-                return "AWSHTTPBody"  // If String is marked as a payload that treat it as a raw buffer
+                let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
+                let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
+                return switch (isRequest, isResponse) {
+                case (true, false): "AWSHTTPRequestBody"
+                case (false, true): "AWSHTTPResponseBody"
+                case (true, true): fatalError("A payload object cannot be used in both a request and response")
+                case (false, false): fatalError("Payload object is not used in either a request or response")
+                }
             } else {
                 return "String"
             }
         } else if memberShape is BlobShape {
             if self.hasTrait(type: HttpPayloadTrait.self) {
-                return "AWSHTTPBody"
+                let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
+                let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
+                return switch (isRequest, isResponse) {
+                case (true, false): "AWSHTTPRequestBody"
+                case (false, true): "AWSHTTPResponseBody"
+                case (true, true): fatalError("A payload object cannot be used in both a request and response")
+                case (false, false): fatalError("Payload object is not used in either a request or response")
+                }
             } else if self.hasTrait(type: EventPayloadTrait.self) {
                 return "AWSEventPayload"
             }
