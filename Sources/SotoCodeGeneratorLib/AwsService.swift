@@ -538,6 +538,10 @@ struct AwsService {
                 guard let members = structure.members else { return }
                 for member in members {
                     addTrait(to: member.value.target, trait: trait)
+                    // add trait to members with payload traits so we can recognise them as input or output payloads
+                    if member.value.hasTrait(type: HttpPayloadTrait.self) || member.value.hasTrait(type: EventPayloadTrait.self) {
+                        member.value.add(trait: trait)
+                    }
                 }
             } else if let list = shape as? ListShape {
                 addTrait(to: list.member.target, trait: trait)
