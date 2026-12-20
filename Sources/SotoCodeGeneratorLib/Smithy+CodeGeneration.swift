@@ -108,28 +108,14 @@ extension MemberShape {
         let memberShape = model.shape(for: self.target)!
         if memberShape is StringShape {
             if memberShape.hasTrait(type: EnumTrait.self) { return self.target.shapeName.toSwiftClassCase() }
-            if self.hasTrait(type: HttpPayloadTrait.self) {
-                let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
-                let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
-                return switch (isRequest, isResponse) {
-                case (true, false): "AWSHTTPRequestBody"
-                case (false, true): "AWSHTTPResponseBody"
-                case (true, true): fatalError("A payload object cannot be used in both a request and response")
-                case (false, false): fatalError("Payload object is not used in either a request or response")
-                }
+            if let httpPayloadShape = self.httpPayloadShape {
+                return httpPayloadShape
             } else {
                 return "String"
             }
         } else if memberShape is BlobShape {
-            if self.hasTrait(type: HttpPayloadTrait.self) {
-                let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
-                let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
-                return switch (isRequest, isResponse) {
-                case (true, false): "AWSHTTPRequestBody"
-                case (false, true): "AWSHTTPResponseBody"
-                case (true, true): fatalError("A payload object cannot be used in both a request and response")
-                case (false, false): fatalError("Payload object is not used in either a request or response")
-                }
+            if let httpPayloadShape = self.httpPayloadShape {
+                return httpPayloadShape
             } else if self.hasTrait(type: EventPayloadTrait.self) {
                 return "AWSEventPayload"
             }
@@ -179,6 +165,21 @@ extension MemberShape {
             return sotoMemberShape.output
         }
         return "Unsupported"
+    }
+
+    var httpPayloadShape: String? {
+        if self.hasTrait(type: HttpPayloadTrait.self) {
+            let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
+            let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
+            return switch (isRequest, isResponse) {
+            case (true, false): "AWSHTTPRequestBody"
+            case (false, true): "AWSHTTPResponseBody"
+            case (true, true): fatalError("A payload object cannot be used in both a request and response")
+            case (false, false): fatalError("Payload object is not used in either a request or response")
+            }
+        } else {
+            return nil
+        }
     }
 }
 
