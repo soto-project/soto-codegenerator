@@ -21,7 +21,7 @@ import Testing
 
 @testable import SotoCodeGeneratorLib
 
-/// Requests and responses with payload memebers (raw and eventstream).
+/// Requests and responses with payload members (raw and eventstream).
 ///
 /// In RPC protocols the event stream is the response body and
 /// the other members come in an initial-response message. In REST protocols the event stream is the
@@ -203,7 +203,7 @@ struct PayloadOutputTests {
         #expect(putInput.contains("var container = encoder.singleValueContainer()"))
         #expect(putInput.contains("try container.encode(self.object)"))
     }
-    @Test("Test correct types is used for request payloads")
+    @Test("Test correct types is used for response payloads")
     func responsePayload() throws {
         /// Smithy JSON AST for a service with one operation returning a streaming payload in its response.
         var payloadModelJSON: String {
@@ -254,10 +254,10 @@ struct PayloadOutputTests {
         }
 
         let serviceShapes = try self.generateServiceShapes(fromAST: payloadModelJSON)
-        let putInput = try self.output(forType: "GetOutput", in: serviceShapes)
-        #expect(putInput.contains("public static let _options: AWSShapeOptions = [.rawPayload]"))
-        #expect(putInput.contains("let object: AWSHTTPResponseBody"))
-        #expect(putInput.contains("let container = try decoder.singleValueContainer()"))
-        #expect(putInput.contains("self.object = try container.decode(AWSHTTPResponseBody.self)"))
+        let getOutput = try self.output(forType: "GetOutput", in: serviceShapes)
+        #expect(getOutput.contains("public static let _options: AWSShapeOptions = [.rawPayload]"))
+        #expect(getOutput.contains("let object: AWSHTTPResponseBody"))
+        #expect(getOutput.contains("let container = try decoder.singleValueContainer()"))
+        #expect(getOutput.contains("self.object = try container.decode(AWSHTTPResponseBody.self)"))
     }
 }
