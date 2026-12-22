@@ -425,8 +425,15 @@ extension AwsService {
             defaultValue = "nil"
         }
         let optional = (!required && !typeIsUnion)
-        let propertyWrapper = self.generatePropertyWrapper(member, name: name, optional: optional)
-        let type = member.output(model)
+        let propertyWrapper: String?
+        let type: String
+        do {
+            propertyWrapper = try self.generatePropertyWrapper(member, name: name, optional: optional)
+            type = try member.output(model)
+        } catch {
+            // any errors thrown are considered fatal
+            fatalError("Shape \(shapeName): \(error.message)")
+        }
 
         var memberCodableContext: MemberCodableContext
         if let headerTrait = member.trait(type: HttpHeaderTrait.self) {
@@ -524,7 +531,7 @@ extension AwsService {
         }
     }
 
-    func generatePropertyWrapper(_ member: MemberShape, name: String, optional: Bool) -> String? {
+    func generatePropertyWrapper(_ member: MemberShape, name: String, optional: Bool) throws(ShapeOutputError) -> String? {
         let memberShape = model.shape(for: member.target)
         let codingWrapper: String
         if !optional {
@@ -541,15 +548,15 @@ extension AwsService {
             guard let validMemberName = memberName else { return nil }
             if self.serviceProtocolTrait is AwsProtocolsEc2QueryTrait {
                 if validMemberName == "member" {
-                    return "\(codingWrapper)<EC2StandardArrayCoder<\(list.member.output(model))>>"
+                    return try "\(codingWrapper)<EC2StandardArrayCoder<\(list.member.output(model))>>"
                 } else {
-                    return "\(codingWrapper)<EC2ArrayCoder<\(self.encodingName(name)), \(list.member.output(model))>>"
+                    return try "\(codingWrapper)<EC2ArrayCoder<\(self.encodingName(name)), \(list.member.output(model))>>"
                 }
             } else {
                 if validMemberName == "member" {
-                    return "\(codingWrapper)<StandardArrayCoder<\(list.member.output(model))>>"
+                    return try "\(codingWrapper)<StandardArrayCoder<\(list.member.output(model))>>"
                 } else {
-                    return "\(codingWrapper)<ArrayCoder<\(self.encodingName(name)), \(list.member.output(model))>>"
+                    return try "\(codingWrapper)<ArrayCoder<\(self.encodingName(name)), \(list.member.output(model))>>"
                 }
             }
         case let map as MapShape:
@@ -557,9 +564,9 @@ extension AwsService {
             guard self.serviceProtocolTrait.requiresCollectionCoders else { return nil }
             let names = getMapEntryNames(member: member, map: map)
             if names.entry == "entry", names.key == "key", names.value == "value" {
-                return "\(codingWrapper)<StandardDictionaryCoder<\(map.key.output(model)), \(map.value.output(model))>>"
+                return try "\(codingWrapper)<StandardDictionaryCoder<\(map.key.output(model)), \(map.value.output(model))>>"
             } else {
-                return "\(codingWrapper)<DictionaryCoder<\(self.encodingName(name)), \(map.key.output(model)), \(map.value.output(model))>>"
+                return try "\(codingWrapper)<DictionaryCoder<\(self.encodingName(name)), \(map.key.output(model)), \(map.value.output(model))>>"
             }
         case let timestamp as TimestampShape:
             // RPC v2 CBOR always encodes timestamps as epoch seconds with CBOR tag 1, which is the

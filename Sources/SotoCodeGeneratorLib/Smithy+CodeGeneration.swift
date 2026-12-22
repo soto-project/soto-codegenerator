@@ -87,6 +87,14 @@ extension SmithyProtocolsRPCv2CBORTrait: AwsServiceProtocol {
     var requiresCollectionCoders: Bool { false }
 }
 
+struct ShapeOutputError: Error {
+    let message: String
+
+    init(_ message: String) {
+        self.message = message
+    }
+}
+
 // MARK: Shape types
 
 extension BooleanShape: SotoOutput { var output: String { "Bool" } }
@@ -103,19 +111,19 @@ extension DocumentShape: SotoOutput { var output: String { "AWSDocument" } }
 extension UnitShape: SotoOutput { var output: String { "Void" } }
 
 extension MemberShape {
-    func output(_ model: Model) -> String {
+    func output(_ model: Model) throws(ShapeOutputError) -> String {
         // assume model has been validated
         let memberShape = model.shape(for: self.target)!
         if memberShape is StringShape {
             if memberShape.hasTrait(type: EnumTrait.self) { return self.target.shapeName.toSwiftClassCase() }
-            if self.hasTrait(type: HttpPayloadTrait.self) {
-                return "AWSHTTPBody"  // If String is marked as a payload that treat it as a raw buffer
+            if let httpPayloadShape = try self.httpPayloadShape {
+                return httpPayloadShape
             } else {
                 return "String"
             }
         } else if memberShape is BlobShape {
-            if self.hasTrait(type: HttpPayloadTrait.self) {
-                return "AWSHTTPBody"
+            if let httpPayloadShape = try self.httpPayloadShape {
+                return httpPayloadShape
             } else if self.hasTrait(type: EventPayloadTrait.self) {
                 return "AWSEventPayload"
             }
@@ -127,12 +135,12 @@ extension MemberShape {
                 return self.target.shapeName.toSwiftClassCase()
             }
         } else if let listShape = memberShape as? ListShape {
-            return "[\(listShape.member.output(model))]"
+            return try "[\(listShape.member.output(model))]"
         } else if let setShape = memberShape as? SetShape {
             // Output sets as Arrays. Need to verify members are hashable before outputting as a Set
-            return "[\(setShape.member.output(model))]"
+            return try "[\(setShape.member.output(model))]"
         } else if let mapShape = memberShape as? MapShape {
-            return "[\(mapShape.key.output(model)): \(mapShape.value.output(model))]"
+            return try "[\(mapShape.key.output(model)): \(mapShape.value.output(model))]"
         } else if let sotoMemberShape = memberShape as? SotoOutput {
             return sotoMemberShape.output
         }
@@ -165,6 +173,23 @@ extension MemberShape {
             return sotoMemberShape.output
         }
         return "Unsupported"
+    }
+
+    var httpPayloadShape: String? {
+        get throws(ShapeOutputError) {
+            if self.hasTrait(type: HttpPayloadTrait.self) {
+                let isRequest = self.hasTrait(type: SotoInputShapeTrait.self)
+                let isResponse = self.hasTrait(type: SotoOutputShapeTrait.self)
+                return switch (isRequest, isResponse) {
+                case (true, false): "AWSHTTPRequestBody"
+                case (false, true): "AWSHTTPResponseBody"
+                case (true, true): throw ShapeOutputError("Payload object \(self.target.shapeName) cannot be used in both a request and response")
+                case (false, false): throw ShapeOutputError("Payload object \(self.target.shapeName) is not used in either a request or response")
+                }
+            } else {
+                return nil
+            }
+        }
     }
 }
 
